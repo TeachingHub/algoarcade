@@ -1,6 +1,7 @@
 import type { KnapsackInstance, KnapsackItem } from "@/types/games/knapsack";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
 
 import type { PublicationMetadata } from "@/types/publishedInstance";
 
@@ -134,7 +135,7 @@ export async function getDailyLeaderboard(dateString: string): Promise<KnapsackL
 // --- PUBLISH GAMES INSTANCES ---
 
 export async function publishInstance(instanceData: KnapsackInstance, metadata: PublicationMetadata): Promise<string> {
-    return gameService.createPublishedInstance(
+    return PublishInstanceService.createPublishedInstance(
         encodeKnapsackInstance(instanceData),
         "knapsack",
         metadata
@@ -142,7 +143,7 @@ export async function publishInstance(instanceData: KnapsackInstance, metadata: 
 }
 
 export async function getDecodedPublishedInstance(publicationId: string): Promise<KnapsackInstance | null> {
-    return gameService.getDecodedPublishedInstance(
+    return PublishInstanceService.getDecodedPublishedInstance(
         publicationId,
         decodeKnapsackInstance
     );

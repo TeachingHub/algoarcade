@@ -1,7 +1,14 @@
 export type PublishedGameType = "tsp" | "knapsack" | "pathfinding" | "flowshop";
 
+export type PublishedInstancesSort = "newest" | "mostPlayed" | "mostLiked";
+
 export interface PublicationMetadata {
     title: string;
+    creatorId: string;
+    creatorName: string;
+}
+
+export interface PublishedInstancesCreator {
     creatorId: string;
     creatorName: string;
 }

@@ -8,11 +8,9 @@ import {
     getPublishedInstances,
     incrementPublishedPlayCount,
     getPublishedInstancesCreators,
-    type PublishedInstancesCursor,
-    type PublishedInstancesSort,
-    type PublishedInstancesCreator
-} from "@/services/games/gameService";
-import type { PublishedGameType, PublishedInstance } from "@/types/publishedInstance";
+    type PublishedInstancesCursor
+} from "@/services/games/PublishInstanceService";
+import type { PublishedGameType, PublishedInstance, PublishedInstancesSort, PublishedInstancesCreator } from "@/types/publishedInstance";
 import styles from "@/styles/pages/PublishedInstances.module.css"
 
 function getGamePath(gameType: PublishedInstance["gameType"]): string {

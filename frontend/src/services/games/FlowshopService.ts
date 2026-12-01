@@ -1,6 +1,7 @@
 import type { FlowshopInstance, Job } from "@/types/games/flowshop";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
 
 import type { PublicationMetadata } from "@/types/publishedInstance";
 
@@ -125,7 +126,7 @@ export async function getDailyLeaderboard(dateString: string): Promise<FlowshopL
 // --- PUBLISH GAMES INSTANCES ---
 
 export async function publishInstance(instanceData: FlowshopInstance, metadata: PublicationMetadata): Promise<string> {
-    return gameService.createPublishedInstance(
+    return PublishInstanceService.createPublishedInstance(
         encodeFlowshopInstance(instanceData),
         "flowshop",
         metadata
@@ -133,7 +134,7 @@ export async function publishInstance(instanceData: FlowshopInstance, metadata: 
 }
 
 export async function getDecodedPublishedInstance(publicationId: string): Promise<FlowshopInstance | null> {
-    return gameService.getDecodedPublishedInstance(
+    return PublishInstanceService.getDecodedPublishedInstance(
         publicationId,
         decodeFlowshopInstance
     );

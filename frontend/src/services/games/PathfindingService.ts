@@ -2,6 +2,7 @@ import type { PathfindingInstance, Cell } from "@/types/games/pathfinding";
 import { createCell } from "@/utils/pathfinding";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
 
 import type { PublicationMetadata } from "@/types/publishedInstance";
 
@@ -126,7 +127,7 @@ export async function getDailyLeaderboard(dateString: string): Promise<Pathfindi
 // --- PUBLISH GAMES INSTANCES ---
 
 export async function publishInstance(instanceData: PathfindingInstance, metadata: PublicationMetadata): Promise<string> {
-    return gameService.createPublishedInstance(
+    return PublishInstanceService.createPublishedInstance(
         encodePathfindingInstance(instanceData),
         "pathfinding",
         metadata
@@ -134,7 +135,7 @@ export async function publishInstance(instanceData: PathfindingInstance, metadat
 }
 
 export async function getDecodedPublishedInstance(publicationId: string): Promise<PathfindingInstance | null> {
-    return gameService.getDecodedPublishedInstance(
+    return PublishInstanceService.getDecodedPublishedInstance(
         publicationId,
         decodePathfindingInstance
     );

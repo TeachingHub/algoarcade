@@ -1,6 +1,7 @@
 import type { TSPInstance, Point } from "@/types/games/tsp";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
 
 import type { PublicationMetadata } from "@/types/publishedInstance";
 
@@ -119,7 +120,7 @@ export async function getDailyLeaderboard(dateString: string): Promise<TSPLeader
 // --- PUBLISH GAMES INSTANCES ---
 
 export async function publishInstance(instanceData: TSPInstance, metadata: PublicationMetadata): Promise<string> {
-    return gameService.createPublishedInstance(
+    return PublishInstanceService.createPublishedInstance(
         encodeTSPInstance(instanceData),
         "tsp",
         metadata
@@ -127,7 +128,7 @@ export async function publishInstance(instanceData: TSPInstance, metadata: Publi
 }
 
 export async function getDecodedPublishedInstance(publicationId: string): Promise<TSPInstance | null> {
-    return gameService.getDecodedPublishedInstance(
+    return PublishInstanceService.getDecodedPublishedInstance(
         publicationId,
         decodeTSPInstance
     );

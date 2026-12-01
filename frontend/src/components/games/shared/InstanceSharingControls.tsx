@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import {useSearchParams} from "react-router";
 import { useAuth } from "@/context/AuthContext";
 import { Heart } from "lucide-react";
-import {getPublishedInstance, togglePublishedInstanceLike} from "@services/games/gameService"
+import {getPublishedInstance, togglePublishedInstanceLike} from "@services/games/PublishInstanceService"
 import Button from "@/components/shared/Button";
 import Modal from "@/components/shared/Modal";
 import styles from "@/styles/components/games/tsp/TSPControls.module.css";
