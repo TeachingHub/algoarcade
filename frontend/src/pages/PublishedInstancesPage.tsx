@@ -7,8 +7,10 @@ import { useAuth } from "@/context/AuthContext";
 import {
     getPublishedInstances,
     incrementPublishedPlayCount,
+    getPublishedInstancesCreators,
     type PublishedInstancesCursor,
-    type PublishedInstancesSort
+    type PublishedInstancesSort,
+    type PublishedInstancesCreator
 } from "@/services/games/gameService";
 import type { PublishedGameType, PublishedInstance } from "@/types/publishedInstance";
 import styles from "@/styles/pages/PublishedInstances.module.css"
@@ -34,10 +36,13 @@ export default function PublishedInstancesPage() {
     const [hasMore, setHasMore] = useState(false);
     const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
-    const requestIdRef = useRef(0);
     const [gameFilter, setGameFilter] = useState<PublishedGameType | "all">("all");
     const [likedFilter, setLikedFilter] = useState(false);
-
+    const [creators, setCreators] = useState<PublishedInstancesCreator[]>([]);
+    const [creatorFilter, setCreatorFilter] = useState("all");
+    const [creatorsError, setCreatorsError] = useState<string | null>(null);
+    const requestIdRef = useRef(0);
+    
     const { user } = useAuth();
 
     useEffect(() => {
@@ -54,7 +59,12 @@ export default function PublishedInstancesPage() {
             setHasMore(false);
 
             try {
-                const result = await getPublishedInstances(sortBy, gameFilter, likedFilter ? user?.uid : null);
+                const result = await getPublishedInstances(
+                    sortBy,
+                    gameFilter,
+                    likedFilter ? user?.uid : null,
+                    creatorFilter === "all" ? null : creatorFilter
+                );
 
                 if (!cancelled) {
                     setInstances(result.instances);
@@ -79,7 +89,28 @@ export default function PublishedInstancesPage() {
         return () => {
             cancelled = true;
         };
-    }, [sortBy, gameFilter, likedFilter]);
+    }, [sortBy, gameFilter, likedFilter, creatorFilter, user?.uid]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadCreators = async () => {
+            setCreatorsError(null);
+
+            try {
+                const result = await getPublishedInstancesCreators();
+                if (!cancelled) setCreators(result);
+            } catch (loadError) {
+                console.error("Error loading published instances creators", loadError);
+                if (!cancelled) setCreatorsError("Could not load creators.");
+            }
+        };
+
+        void loadCreators();
+        return () => {
+            cancelled = true;
+        }
+    }, []);
 
     const handleLoadMore = async () => {
         if (!cursor || !hasMore || isLoadingMore) return;
@@ -89,7 +120,12 @@ export default function PublishedInstancesPage() {
         setLoadMoreError(null);
 
         try {
-            const result = await getPublishedInstances(sortBy, gameFilter, likedFilter ? user?.uid : null, cursor);
+            const result = await getPublishedInstances(
+                sortBy,
+                gameFilter,
+                likedFilter ? user?.uid : null,
+                creatorFilter === "all" ? null : creatorFilter,
+                cursor);
 
             if (requestId !== requestIdRef.current) return;
 
@@ -153,6 +189,21 @@ export default function PublishedInstancesPage() {
                                 <option value="pathfinding">Pathfinding</option>
                                 <option value="knapsack">Knapsack</option>
                                 <option value="flowshop">Flowshop</option>
+                            </select>
+                        </label>
+
+                        <label className={styles.filterGroup} htmlFor="published-instance-creator-filter">Filter creator
+                            <select
+                                id="published-instance-creator-filter"
+                                value={creatorFilter}
+                                onChange={(event) => setCreatorFilter(event.target.value)}
+                            >
+                                <option value="all">All creators</option>
+                                {creators.map((creator) => (
+                                    <option key={creator.creatorId} value={creator.creatorId}>
+                                        {creator.creatorName}
+                                    </option>
+                                ))}
                             </select>
                         </label>
 
@@ -244,6 +295,12 @@ export default function PublishedInstancesPage() {
                             disabled={isLoadingMore}
                         />
                     </div>
+                )}
+
+                {creatorsError && (
+                    <p className={`${styles.state} ${styles.error}`}>
+                        {creatorsError}
+                    </p>
                 )}
             </main>
         </Layout>

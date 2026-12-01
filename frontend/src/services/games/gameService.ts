@@ -1,5 +1,5 @@
 import { db } from "@/firebase/config";
-import { addDoc, serverTimestamp, collection, doc, getDoc, setDoc, query, orderBy, limit, getDocs, increment, updateDoc, where, runTransaction, startAfter, type QueryDocumentSnapshot, type QueryConstraint } from "firebase/firestore";
+import { addDoc, serverTimestamp, collection, doc, getDoc, setDoc, query, orderBy, limit, getDocs, increment, updateDoc, where, runTransaction, startAfter, writeBatch, type QueryDocumentSnapshot, type QueryConstraint, type WriteBatch } from "firebase/firestore";
 import type { PublicationMetadata, PublishedGameType, PublishedInstance } from "@/types/publishedInstance";
 
 export interface BaseLeaderboardEntry {
@@ -194,6 +194,11 @@ export interface PublishedInstancePage {
     hasMore: boolean;
 }
 
+export interface PublishedInstancesCreator {
+    creatorId: string;
+    creatorName: string;
+}
+
 const PUBLISHED_INSTANCES_PAGE_SIZE = 9;
 
 export async function createPublishedInstance(
@@ -202,8 +207,10 @@ export async function createPublishedInstance(
     metadata: PublicationMetadata
 ): Promise<string> {
     try {
-        const document = await addDoc(
-            collection(db, "published_instances"),
+        const publicationRef = doc(collection(db, "published_instances"));
+        const batch = writeBatch(db);
+        batch.set(
+            publicationRef,
             {
                 data: encodedData,
                 createdAt: serverTimestamp(),
@@ -216,12 +223,30 @@ export async function createPublishedInstance(
                 playCount: 0,
             }
         );
+        addCreatorToBatch(batch, metadata);
 
-        return document.id;
+        await batch.commit();
+
+        return publicationRef.id;
     } catch (error) {
         console.error("Error creating published instance:", error);
         throw new Error("Failed to publish instance");
     }
+}
+
+function addCreatorToBatch(batch: WriteBatch, metadata: PublicationMetadata): void {
+    const creatorRef = doc(db, "published_instances_creators", metadata.creatorId);
+
+    batch.set(
+        creatorRef,
+        {
+            creatorId: metadata.creatorId,
+            creatorName: metadata.creatorName,
+            publicationCount: increment(1),
+            updatedAt: serverTimestamp()
+        },
+        { merge: true}
+    );
 }
 
 export async function getPublishedInstance(
@@ -270,6 +295,7 @@ export async function getPublishedInstances(
     sortBy: PublishedInstancesSort = "newest",
     gameType: PublishedGameType | "all" = "all",
     userId?: string | null,
+    creatorId?: string | null,
     cursor?: PublishedInstancesCursor | null,
 ): Promise<PublishedInstancePage> {
     try {
@@ -294,6 +320,10 @@ export async function getPublishedInstances(
             constraints.push(where("likes", "array-contains", userId));
         }
 
+        if (creatorId) {
+            constraints.push(where("creatorId", "==", creatorId));
+        }
+
         constraints.push(limit(PUBLISHED_INSTANCES_PAGE_SIZE + 1));
 
         const snapshot = await getDocs(query(
@@ -314,6 +344,33 @@ export async function getPublishedInstances(
     } catch (error) {
         console.error("Error fetching published instances:", error);
         throw new Error("Failed to fetch published instances");
+    }
+}
+
+export async function getPublishedInstancesCreators(): Promise<PublishedInstancesCreator[]> {
+    try {
+        const snapshot = await getDocs(
+            query(
+                collection(db, "published_instances_creators"),
+                orderBy("creatorName", "asc")
+            )
+        );
+
+        return snapshot.docs.map((document) => {
+            const creatorName = document.get("creatorName");
+            
+            if (typeof creatorName !== "string") {
+                throw new Error(`Invalid creator document: ${document.id}`);
+            }
+
+            return {
+                creatorId: document.id,
+                creatorName
+            };
+        });
+    } catch (error) {
+        console.error("Error fetching published instances creators", error);
+        throw new Error("Failed to fetch published instances creators");
     }
 }
 
