@@ -2,6 +2,9 @@ import type { PathfindingInstance, Cell } from "@/types/games/pathfinding";
 import { createCell } from "@/utils/pathfinding";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
+
+import type { PublicationMetadata } from "@/types/publishedInstance";
 
 const COLLECTION_NAME = "pathfinding_instances";
 const DAILY_COLLECTION_NAME = "pathfinding_daily_challenges";
@@ -118,4 +121,22 @@ export async function getDailyLeaderboard(dateString: string): Promise<Pathfindi
         dateString,
         scoreDirection: "asc"
     });
+}
+
+
+// --- PUBLISH GAMES INSTANCES ---
+
+export async function publishInstance(instanceData: PathfindingInstance, metadata: PublicationMetadata): Promise<string> {
+    return PublishInstanceService.createPublishedInstance(
+        encodePathfindingInstance(instanceData),
+        "pathfinding",
+        metadata
+    );
+}
+
+export async function getDecodedPublishedInstance(publicationId: string): Promise<PathfindingInstance | null> {
+    return PublishInstanceService.getDecodedPublishedInstance(
+        publicationId,
+        decodePathfindingInstance
+    );
 }

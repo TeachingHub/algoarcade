@@ -1,6 +1,7 @@
 import { db } from "@/firebase/config";
 import { addDoc, serverTimestamp, collection, doc, getDoc, setDoc, query, orderBy, limit, getDocs } from "firebase/firestore";
 
+
 export interface BaseLeaderboardEntry {
     userId: string;
     score: number;
