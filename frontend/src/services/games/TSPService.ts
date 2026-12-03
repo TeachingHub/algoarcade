@@ -1,6 +1,9 @@
 import type { TSPInstance, Point } from "@/types/games/tsp";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
+
+import type { PublicationMetadata } from "@/types/publishedInstance";
 
 const COLLECTION_NAME = "tsp_instances";
 const DAILY_COLLECTION_NAME = "tsp_daily_challenges";
@@ -111,4 +114,22 @@ export async function getDailyLeaderboard(dateString: string): Promise<TSPLeader
         dateString,
         scoreDirection: "asc"
     });
+}
+
+
+// --- PUBLISH GAMES INSTANCES ---
+
+export async function publishInstance(instanceData: TSPInstance, metadata: PublicationMetadata): Promise<string> {
+    return PublishInstanceService.createPublishedInstance(
+        encodeTSPInstance(instanceData),
+        "tsp",
+        metadata
+    );
+}
+
+export async function getDecodedPublishedInstance(publicationId: string): Promise<TSPInstance | null> {
+    return PublishInstanceService.getDecodedPublishedInstance(
+        publicationId,
+        decodeTSPInstance
+    );
 }

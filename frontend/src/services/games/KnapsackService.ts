@@ -1,6 +1,9 @@
 import type { KnapsackInstance, KnapsackItem } from "@/types/games/knapsack";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
+
+import type { PublicationMetadata } from "@/types/publishedInstance";
 
 const COLLECTION_NAME = "knapsack_instances";
 const DAILY_COLLECTION_NAME = "knapsack_daily_challenges";
@@ -16,7 +19,7 @@ function encodeKnapsackInstance(instance: KnapsackInstance): string {
     // 4. Extract knapsackType
     const { knapsackType } = instance;
 
-    // 4. Serialize to JSON string: [author, [[id,name,value,weight,icon], maxWeight]]
+    // 5. Serialize to JSON string: [author, [[id,name,value,weight,icon], maxWeight]]
     return JSON.stringify([author, itemsArray, maxWeight, knapsackType]);
 }
 
@@ -126,4 +129,22 @@ export async function getDailyLeaderboard(dateString: string): Promise<KnapsackL
         dateString,
         scoreDirection: "desc"
     });
+}
+
+
+// --- PUBLISH GAMES INSTANCES ---
+
+export async function publishInstance(instanceData: KnapsackInstance, metadata: PublicationMetadata): Promise<string> {
+    return PublishInstanceService.createPublishedInstance(
+        encodeKnapsackInstance(instanceData),
+        "knapsack",
+        metadata
+    );
+}
+
+export async function getDecodedPublishedInstance(publicationId: string): Promise<KnapsackInstance | null> {
+    return PublishInstanceService.getDecodedPublishedInstance(
+        publicationId,
+        decodeKnapsackInstance
+    );
 }

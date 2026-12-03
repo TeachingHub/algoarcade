@@ -3,6 +3,7 @@ import type { InteractionMode } from '@/hooks/games/usePathfinding';
 import Button from '@/components/shared/Button';
 import styles from '@/styles/pages/games/Pathfinding.module.css';
 import { Pencil, Eraser, Gamepad2, Eye } from 'lucide-react';
+import InstanceSharingControls from "../shared/InstanceSharingControls";
 
 interface PathfindingControlsProps {
     algorithm: AlgorithmType;
@@ -15,6 +16,9 @@ interface PathfindingControlsProps {
     isSolved: boolean;
     speed: number;
     manualPathLength: number;
+    canPublish: boolean;
+
+    // Actions
     onRun: () => void;
     onStop: () => void;
     onSubmitManual: () => void;
@@ -23,6 +27,8 @@ interface PathfindingControlsProps {
     onGenMaze: () => void;
     onGenRandom: () => void;
     onSetSpeed: (speed: number) => void;
+    onShare: () => Promise<string | null>;
+    onPublish: (data: {title: string;}) => Promise<string | null>
 }
 
 const ALGORITHMS: { value: AlgorithmType; label: string }[] = [
@@ -50,6 +56,7 @@ export default function PathfindingControls({
     isSolved,
     speed,
     manualPathLength,
+    canPublish,
     onRun,
     onStop,
     onSubmitManual,
@@ -58,6 +65,8 @@ export default function PathfindingControls({
     onGenMaze,
     onGenRandom,
     onSetSpeed,
+    onShare,
+    onPublish
 }: PathfindingControlsProps) {
     return (
         <>
@@ -173,6 +182,12 @@ export default function PathfindingControls({
                     <Button style={["danger", "fullWidth"]} label="CLEAR BOARD" onClick={onClearBoard} disabled={isRunning} />
                 </div>
             </div>
+
+            <InstanceSharingControls
+                onShare={onShare}
+                onPublish={onPublish}
+                canPublish={canPublish}
+            />
         </>
     );
 }

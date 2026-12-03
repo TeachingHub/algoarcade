@@ -1,6 +1,9 @@
 import type { FlowshopInstance, Job } from "@/types/games/flowshop";
 
 import * as gameService from "@services/games/gameService";
+import * as PublishInstanceService from "@services/games/PublishInstanceService";
+
+import type { PublicationMetadata } from "@/types/publishedInstance";
 
 const COLLECTION_NAME = "flowshop_instances";
 const DAILY_COLLECTION_NAME = "flowshop_daily_challenges";
@@ -117,4 +120,22 @@ export async function getDailyLeaderboard(dateString: string): Promise<FlowshopL
         dateString,
         scoreDirection: "asc"
     });
+}
+
+
+// --- PUBLISH GAMES INSTANCES ---
+
+export async function publishInstance(instanceData: FlowshopInstance, metadata: PublicationMetadata): Promise<string> {
+    return PublishInstanceService.createPublishedInstance(
+        encodeFlowshopInstance(instanceData),
+        "flowshop",
+        metadata
+    );
+}
+
+export async function getDecodedPublishedInstance(publicationId: string): Promise<FlowshopInstance | null> {
+    return PublishInstanceService.getDecodedPublishedInstance(
+        publicationId,
+        decodeFlowshopInstance
+    );
 }
