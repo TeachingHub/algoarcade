@@ -69,12 +69,6 @@ export default function FlowshopGantt({ jobs }: FlowshopGanttProps) {
                 <span className={styles.makespan}>MAKESPAN: {makespan}</span>
             </div>
 
-            <div className={styles.timeAxis}>
-                <span>0</span>
-                <span>{Math.round(makespan / 2)}</span>
-                <span>{makespan}</span>
-            </div>
-
             <div className={styles.machineRows}>
                 {Array.from({ length: machineCount }, (_, machine) => (
                     <div className={styles.machineRow} key={machine}>
