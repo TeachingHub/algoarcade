@@ -5,7 +5,8 @@
 
 .board {
     display: grid;
-    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.8fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    grid-template-rows: minmax(0, 1fr) auto;
     gap: var(--space-lg);
     width: 100%;
     min-width: 0;
@@ -191,7 +192,11 @@
 .machineRows {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    /*gap: var(--space-sm);*/
+    gap: 6px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .machineRow {
@@ -208,7 +213,7 @@
 
 .timeline {
     position: relative;
-    height: 48px;
+    height: 38px;
     overflow: hidden;
     background: repeating-linear-gradient(
         to right,
@@ -252,6 +257,58 @@
     text-align: center;
     font-size: var(--font-size-xxs);
     text-transform: uppercase;
+}
+
+.matrixPanel {
+    grid-column: 1;
+    grid-row: 1;
+    overflow: hidden;
+}
+
+.ganttPanel {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.jobOrderPanel {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.matrixTableWrap {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.matrixTable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.matrixTable th,
+.matrixTable td {
+    padding: var(--space-sm);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    white-space: nowrap;
+    font-size: var(--font-size-xs)
+}
+
+.matrixTable th:first-child {
+    text-align: left;
+}
+
+.jobsHorizontal {
+    flex-direction: row;
+    min-height: 0;
+    height: 68px;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.jobsHorizontal .job {
+    flex: 0 0 160px;
 }
 
 @media (max-width: 768px) {

@@ -45,13 +45,6 @@ export default function FlowshopJob({
 
             <span className={styles.jobContent}>
                 <span className={styles.jobName}>{job.name}</span>
-                <span className={styles.jobOperations}>
-                    {job.operationsTimes.map((time, index) => (
-                        <span key={`${job.id}-${index}`}>
-                            M{index + 1}: {time}
-                        </span>
-                    ))}
-                </span>
             </span>
 
             {canDrag && (
