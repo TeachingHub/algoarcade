@@ -1,6 +1,7 @@
 import type { DragEvent } from 'react';
 import type { Job } from '@/types/games/flowshop';
 
+import FlowshopMatrix from './FlowshopMatrix';
 import FlowshopGantt from './FlowshopGantt';
 import FlowshopJob from './FlowshopJob';
 import styles from '@/styles/components/games/flowshop/FlowshopBoard.module.css';
@@ -64,13 +65,19 @@ export default function FlowshopBoard({
 
     return (
         <div className={styles.board} style={{ width, height }}>
-            <section className={styles.jobsPanel}>
+            <FlowshopMatrix jobs={jobs}/>
+
+            <section className={`${styles.ganttPanel} ${styles.listPanelSelected}`}>
+                <FlowshopGantt jobs={orderedJobs} />
+            </section>
+
+            <section className={`${styles.jobsPanel} ${styles.jobOrderPanel}`}>
                 <div className={styles.panelHeader}>
                     <h3 className={styles.panelTitle}>Job order</h3>
                     <span className={styles.itemCount}>{orderedJobs.length}</span>
                 </div>
 
-                <div className={styles.jobs}>
+                <div className={`${styles.jobs} ${styles.jobsHorizontal}`}>
                     {orderedJobs.length > 0 ? (
                         orderedJobs.map((job, index) => (
                             <FlowshopJob
@@ -91,9 +98,7 @@ export default function FlowshopBoard({
                 </div>
             </section>
 
-            <section className={`${styles.ganttPanel} ${styles.listPanelSelected}`}>
-                <FlowshopGantt jobs={orderedJobs} />
-            </section>
+            
         </div>
     );
 }
