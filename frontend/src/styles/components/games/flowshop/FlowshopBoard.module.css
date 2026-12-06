@@ -300,6 +300,7 @@
 }
 
 .jobsHorizontal {
+    flex: o o 68px;
     flex-direction: row;
     min-height: 0;
     height: 68px;
@@ -309,6 +310,26 @@
 
 .jobsHorizontal .job {
     flex: 0 0 160px;
+}
+
+.jobsHorizontal .emptyState {
+    min-height: 0;
+    height: 100%;
+    width: 100%;
+}
+
+.jobPositionUnassigned {
+    color: var(--muted-foreground);
+    background-color: var(--muted);
+    border-color: var(--border);
+}
+
+.jobSelectable {
+    cursor: pointer;
+}
+
+.jobSelectable:hover {
+    border-color: var(--primary);
 }
 
 @media (max-width: 768px) {
