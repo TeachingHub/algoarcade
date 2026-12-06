@@ -20,19 +20,6 @@ interface FlowshopBoardProps {
     deleteJob: (id: number) => void;
 }
 
-const orderJobs = (jobs: Job[], currentOrder: number[]) => {
-    const jobsById = new Map(jobs.map((job) => [job.id, job]));
-    const orderedJobs = currentOrder
-        .map((jobId) => jobsById.get(jobId))
-        .filter((job): job is Job => job !== undefined);
-
-    const orderedIds = new Set(orderedJobs.map((job) => job.id));
-    return [
-        ...orderedJobs,
-        ...jobs.filter((job) => !orderedIds.has(job.id)),
-    ];
-};
-
 export default function FlowshopBoard({
     width,
     height,
