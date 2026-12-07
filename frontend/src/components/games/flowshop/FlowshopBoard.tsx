@@ -108,7 +108,12 @@ export default function FlowshopBoard({
                 )}
             </section>
 
-            
+            {availableJobs.length > 0 && (
+                    <div className={styles.instructionOverlay}>
+                        Click jobs to add them to the graph: {orderedJobs.length}/{jobs.length}
+                    </div>
+                )}
+
         </div>
     );
 }

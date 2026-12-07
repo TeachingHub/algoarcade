@@ -33,14 +33,16 @@ const EXAMPLE_MACHINES = [
 
 const DEFAULT_JOBS = Object.values(EXAMPLE_JOBS).flat();
 
+const availableJobs = [...DEFAULT_JOBS];
+for (let i = availableJobs.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [availableJobs[i], availableJobs[randomIndex]] = [availableJobs[randomIndex], availableJobs[i]];
+}
+
 const DEFAULT_MACHINES = Object.values(EXAMPLE_MACHINES).flat();
 
 function randomInteger(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function randomJob() {
-    return DEFAULT_JOBS[randomInteger(0, DEFAULT_JOBS.length - 1)];
 }
 
 function generateRandomJobs(count) {
@@ -53,7 +55,7 @@ function generateRandomJobs(count) {
             const duration = randomInteger(MIN_OPERATION_DURATION, MAX_OPERATION_DURATION);
             operations[j] = duration;
         }
-        const randomDefaultJob = randomJob();
+        const randomDefaultJob = availableJobs[i];
 
         jobs.push({
             id: i,

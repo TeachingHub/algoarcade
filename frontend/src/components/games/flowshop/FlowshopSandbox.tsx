@@ -129,7 +129,7 @@ export default function FlowshopSandbox() {
                     onJobDragOver={actions.handleJobDragOver}
                     onJobDrop={actions.handleJobDrop}
                     onJobDragEnd={actions.handleJobDragEnd}
-                    onJobSelect={actions.addJobToOrder}
+                    onJobSelect={actions.handleJobClick}
                     deleteJob={actions.deleteJob}
                 />
 

@@ -275,6 +275,10 @@
     grid-row: 2;
 }
 
+.jobOrderPanel > .jobsHorizontal + .jobsHorizontal {
+    margin-top: 5px;
+}
+
 .matrixTableWrap {
     flex: 1;
     min-height: 0;
@@ -330,6 +334,21 @@
 
 .jobSelectable:hover {
     border-color: var(--primary);
+}
+
+.instructionOverlay {
+    position: absolute;
+    bottom: var(--space-md);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 8, 43, 0.6);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-full);
+    font-size: 10px;
+    color: var(--muted-foreground);
+    pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: opacity 0.3s;
 }
 
 @media (max-width: 768px) {

@@ -100,6 +100,7 @@ export default function FlowshopCompetitive() {
                         onJobDragOver={actions.handleJobDragOver}
                         onJobDrop={actions.handleJobDrop}
                         onJobDragEnd={actions.handleJobDragEnd}
+                        onJobSelect={actions.handleJobClick}
                         deleteJob={() => {}} //DeleteJob can't be used un daily challenge
                     />
                 ) : (

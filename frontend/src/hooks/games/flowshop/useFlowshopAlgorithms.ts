@@ -121,7 +121,7 @@ export const useFlowshopAlgorithms = () => {
 
     // --- Manual selection ---
 
-    const addJobToOrder = useCallback((jobId: number) => {
+    const handleJobClick = useCallback((jobId: number) => {
         if (algorithm !== 'manual' || gameState.isRunning || gameResult || manualOrder.includes(jobId)) return;
 
         const newOrder = [...manualOrder, jobId];
@@ -232,7 +232,7 @@ export const useFlowshopAlgorithms = () => {
         actions: {
             runAlgorithm,
             stopAlgorithm,
-            addJobToOrder,
+            handleJobClick,
             handleJobDragStart,
             handleJobDragOver,
             handleJobDrop,
