@@ -5,12 +5,13 @@ import styles from '@/styles/components/games/flowshop/FlowshopBoard.module.css'
 
 interface FlowshopJobProps {
     job: Job;
-    position: number;
+    position: number | null;
     selectedMode: 'algorithm' | 'random' | 'manual' | 'builder';
-    onDragStart: (event: DragEvent<HTMLDivElement>, jobId: number) => void;
-    onDragOver: (event: DragEvent<HTMLDivElement>) => void;
-    onDrop: (event: DragEvent<HTMLDivElement>, jobId: number) => void;
-    onDragEnd: () => void;
+    onDragStart?: (event: DragEvent<HTMLDivElement>, jobId: number) => void;
+    onDragOver?: (event: DragEvent<HTMLDivElement>) => void;
+    onDrop?: (event: DragEvent<HTMLDivElement>, jobId: number) => void;
+    onDragEnd?: () => void;
+    onSelect?: () => void;
     deleteJob: () => void;
 }
 
@@ -22,20 +23,24 @@ export default function FlowshopJob({
     onDragOver,
     onDrop,
     onDragEnd,
+    onSelect,
     deleteJob
 }: FlowshopJobProps) {
-    const canDrag = selectedMode === 'manual';
+    const canDrag = selectedMode === 'manual' && Boolean(onDragStart);
 
     return (
         <div
-            className={`${styles.job} ${canDrag ? styles.jobDraggable : ''}`}
+            className={`${styles.job} ${canDrag ? styles.jobDraggable : ''} ${onSelect ? styles.jobSelectable : ''}`}
             draggable={canDrag}
-            onDragStart={(event) => onDragStart(event, job.id)}
+            onClick={onSelect}
+            onDragStart={onDragStart ? (event) => onDragStart(event, job.id) : undefined}
             onDragOver={onDragOver}
-            onDrop={(event) => onDrop(event, job.id)}
+            onDrop={onDrop ? (event) => onDrop(event, job.id): undefined}
             onDragEnd={onDragEnd}
         >
-            <span className={styles.jobPosition}>{position}</span>
+            <span className={`${styles.jobPosition} ${position === null ? styles.jobPositionUnassigned : ''}`}>
+                {position ?? '-'}
+            </span>
 
             {job.icon && (
                 <span className={styles.jobIcon} aria-hidden="true">
@@ -55,13 +60,16 @@ export default function FlowshopJob({
 
             {selectedMode === 'builder' && (
                 <button
-            type="button"
-            className={styles.jobDelete}
-            onClick={deleteJob}
-            aria-label={`Delete ${job.name}`}
-            >
-                🗑️
-            </button>
+                type="button"
+                className={styles.jobDelete}
+                onClick={(event) => {
+                    event.stopPropagation();
+                    deleteJob();
+                }}
+                aria-label={`Delete ${job.name}`}
+                >
+                    🗑️
+                </button>
             )}
         </div>
     );

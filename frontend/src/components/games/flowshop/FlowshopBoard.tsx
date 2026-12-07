@@ -16,21 +16,9 @@ interface FlowshopBoardProps {
     onJobDragOver: (event: DragEvent<HTMLDivElement>) => void;
     onJobDrop: (jobId: number) => void;
     onJobDragEnd: () => void;
+    onJobSelect: (jobId: number) => void;
     deleteJob: (id: number) => void;
 }
-
-const orderJobs = (jobs: Job[], currentOrder: number[]) => {
-    const jobsById = new Map(jobs.map((job) => [job.id, job]));
-    const orderedJobs = currentOrder
-        .map((jobId) => jobsById.get(jobId))
-        .filter((job): job is Job => job !== undefined);
-
-    const orderedIds = new Set(orderedJobs.map((job) => job.id));
-    return [
-        ...orderedJobs,
-        ...jobs.filter((job) => !orderedIds.has(job.id)),
-    ];
-};
 
 export default function FlowshopBoard({
     width,
@@ -42,9 +30,16 @@ export default function FlowshopBoard({
     onJobDragOver,
     onJobDrop,
     onJobDragEnd,
+    onJobSelect,
     deleteJob
 }: FlowshopBoardProps) {
-    const orderedJobs = orderJobs(jobs, currentOrder);
+    const jobsById = new Map(jobs.map((job) => [job.id, job]));
+    const orderedJobs = currentOrder
+        .map((jobId) => jobsById.get(jobId))
+        .filter((job): job is Job => job !== undefined);
+
+    const orderedIds = new Set(orderedJobs.map((job) => job.id));
+    const availableJobs = jobs.filter((job) => !orderedIds.has(job.id))
 
     const handleDragStart = (
         event: DragEvent<HTMLDivElement>,
@@ -74,7 +69,7 @@ export default function FlowshopBoard({
             <section className={`${styles.jobsPanel} ${styles.jobOrderPanel}`}>
                 <div className={styles.panelHeader}>
                     <h3 className={styles.panelTitle}>Job order</h3>
-                    <span className={styles.itemCount}>{orderedJobs.length}</span>
+                    <span className={styles.itemCount}>{orderedJobs.length}/{jobs.length}</span>
                 </div>
 
                 <div className={`${styles.jobs} ${styles.jobsHorizontal}`}>
@@ -96,9 +91,29 @@ export default function FlowshopBoard({
                         <p className={styles.emptyState}>No jobs available</p>
                     )}
                 </div>
+
+                {availableJobs.length > 0 && (
+                    <div className={`${styles.jobs} ${styles.jobsHorizontal}`}>
+                        {availableJobs.map((job) => (
+                            <FlowshopJob
+                                key={job.id}
+                                job={job}
+                                position={null}
+                                selectedMode={selectedMode}
+                                onSelect={() => onJobSelect(job.id)}
+                                deleteJob={() => deleteJob(job.id)}
+                            />
+                        ))}
+                    </div>
+                )}
             </section>
 
-            
+            {availableJobs.length > 0 && (
+                    <div className={styles.instructionOverlay}>
+                        Click jobs to add them to the graph: {orderedJobs.length}/{jobs.length}
+                    </div>
+                )}
+
         </div>
     );
 }

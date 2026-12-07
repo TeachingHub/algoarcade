@@ -42,6 +42,12 @@ const ITEM_CATEGORIES = {
 
 const DEFAULT_ITEMS = Object.values(ITEM_CATEGORIES).flat();
 
+const availableItems = [...DEFAULT_ITEMS];
+for (let i = availableItems.length - 1; i > 0; i--) {
+    const randomIndex = Math.floor(Math.random() * (i + 1));
+    [availableItems[i], availableItems[randomIndex]] = [availableItems[randomIndex], availableItems[i]];
+}
+
 function randomInteger(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min;
 }
@@ -64,7 +70,9 @@ function generateRandomItems(count) {
             const variation = 0.7 + Math.random() * 0.6; //Random variation +- 30%
             const value = Math.round((baseValue * variation));
 
-            const randomDefaultItem = randomItem();
+            const randomDefaultItem = i < availableItems.length
+                ? availableItems[i]
+                : randomItem();
 
             items.push({
                 id: i,
