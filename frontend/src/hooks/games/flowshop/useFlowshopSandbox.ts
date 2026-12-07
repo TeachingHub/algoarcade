@@ -158,6 +158,7 @@ export const useFlowshopSandbox = () => {
         handleJobDragOver: algorithms.actions.handleJobDragOver,
         handleJobDrop: algorithms.actions.handleJobDrop,
         handleJobDragEnd: algorithms.actions.handleJobDragEnd,
+        handleJobClick: algorithms.actions.handleJobClick,
         addJob,
         deleteJob,
         submitManualOrder: algorithms.actions.submitManualOrder,

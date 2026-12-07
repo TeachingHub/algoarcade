@@ -36,47 +36,41 @@ export const useFlowshopAlgorithms = () => {
     // --- State setters exposed for external use (scenario loading, builder, etc.) ---
 
     const setJobs = useCallback((jobs: Job[]) => {
-        const initialOrder = jobs.map(job => job.id);
-
         setGameState(prev => ({
             ...prev,
             jobs: jobs,
             bestSolution: [],
-            currentOrder: initialOrder,
+            currentOrder: [],
             bestMakespan: Infinity,
             isRunning: false
         }));
 
-        setManualOrder(initialOrder);
+        setManualOrder([]);
         setGameResult(null);
     }, []);
 
     const setFlowshopInstance = useCallback((jobs: Job[]) => {
-        const initialOrder = jobs.map(job => job.id);
-
         setGameState(prev => ({
             ...prev,
             jobs: jobs,
             bestSolution: [],
-            currentOrder: initialOrder,
+            currentOrder: [],
             bestMakespan: Infinity,
             isRunning: false
         }));
 
-        setManualOrder(initialOrder);
+        setManualOrder([]);
         setGameResult(null);
     }, []);
 
     const resetOrder = useCallback(() => {
-        const initialOrder = gameState.jobs.map(job => job.id);
-
         setGameState(prev => ({
             ...prev,
             bestSolution: [],
-            currentOrder: initialOrder,
+            currentOrder: [],
             bestMakespan: Infinity
         }));
-        setManualOrder(initialOrder);
+        setManualOrder([]);
         setGameResult(null);
     }, []);
 
@@ -127,11 +121,22 @@ export const useFlowshopAlgorithms = () => {
 
     // --- Manual selection ---
 
+    const handleJobClick = useCallback((jobId: number) => {
+        if (algorithm !== 'manual' || gameState.isRunning || gameResult || manualOrder.includes(jobId)) return;
+
+        const newOrder = [...manualOrder, jobId];
+        setManualOrder(newOrder);
+        setGameState(prev => ({
+            ...prev,
+            currentOrder: newOrder
+        }));
+    }, [algorithm, gameState.isRunning, gameState.jobs, gameResult, manualOrder]);
+
     const handleJobDragStart = useCallback((jobId: number) => {
-        if (algorithm !== 'manual' || gameState.isRunning || gameResult) return;
+        if (algorithm !== 'manual' || gameState.isRunning || gameResult || !manualOrder.includes(jobId)) return;
 
         setDraggedJobId(jobId);
-    }, [algorithm, gameState.isRunning, gameResult]);
+    }, [algorithm, gameState.isRunning, gameResult, manualOrder]);
 
     const handleJobDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
         event.preventDefault();
@@ -170,7 +175,7 @@ export const useFlowshopAlgorithms = () => {
     }, []);
 
     const submitManualOrder = useCallback(() => {
-        if (manualOrder.length !== gameState.jobs.length) return;
+        if (manualOrder.length !== gameState.jobs.length || !gameState.jobs.every(job => manualOrder.includes(job.id))) return;
 
         const userScore = calculateSolutionMakespan(gameState.jobs, manualOrder);
         
@@ -206,12 +211,11 @@ export const useFlowshopAlgorithms = () => {
             ...prev,
             jobs: algorithm === 'builder' ? [] : prev.jobs,
             bestSolution: [],
-            currentOrder: algorithm === 'builder' ? [] : prev.jobs.map(job => job.id),
+            currentOrder: [],
             bestMakespan: Infinity
         }));
 
-        const initialOrder = gameState.jobs.map(job => job.id);
-        setManualOrder(initialOrder);
+        setManualOrder([]);
         setGameResult(null);
     }, [algorithm]);
 
@@ -228,6 +232,7 @@ export const useFlowshopAlgorithms = () => {
         actions: {
             runAlgorithm,
             stopAlgorithm,
+            handleJobClick,
             handleJobDragStart,
             handleJobDragOver,
             handleJobDrop,

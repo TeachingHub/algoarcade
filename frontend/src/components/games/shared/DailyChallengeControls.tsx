@@ -127,7 +127,7 @@ export default function DailyChallengeControls({
 
                     <Button
                         style={['secondary', 'fullWidth']}
-                        label="CLEAR PATH"
+                        label="CLEAR SOLUTION"
                         onClick={onClear}
                         disabled={hasSubmitted || !canClear}
                     />

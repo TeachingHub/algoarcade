@@ -6,6 +6,10 @@ export const generateRandomGame = (numJobs: number, minOperationsDuration: numbe
     const jobs: Job[] = [];
 
     const defaultJobs = Object.values(exampleJobs).flat();
+    for (let i = defaultJobs.length -1; i > 0; i--) {
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+        [defaultJobs[i], defaultJobs[randomIndex]] = [defaultJobs[randomIndex], defaultJobs[i]];
+    }
     const defaultMachines = Object.values(exampleMachines).flat();
 
     for (let i = 0; i < numJobs; i++) {
@@ -16,7 +20,7 @@ export const generateRandomGame = (numJobs: number, minOperationsDuration: numbe
             operations[j] = duration;
         }
 
-        const randomDefaultJob = defaultJobs[Math.floor(Math.random() * defaultJobs.length)];
+        const randomDefaultJob = defaultJobs[i];
 
         const job: Job = {
             id: i,

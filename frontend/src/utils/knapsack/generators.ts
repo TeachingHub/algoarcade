@@ -8,6 +8,10 @@ export const generateRandomGame = (numItems: number, minItemsWeight: number, max
     const factor = Number((Math.random() * 4 + 1).toFixed(2)); //Random factor between 1 and 5
 
     const defaultItems = Object.values(itemCategories).flat();
+    for (let i = defaultItems.length -1; i > 0; i--) {
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+        [defaultItems[i], defaultItems[randomIndex]] = [defaultItems[randomIndex], defaultItems[i]];
+    }
 
     for (let i = 0; i < numItems; i++) {
         const weight = Math.floor(Math.random() * (maxItemWeight - minItemsWeight + 1) + minItemsWeight);
@@ -16,7 +20,9 @@ export const generateRandomGame = (numItems: number, minItemsWeight: number, max
         const variation = 0.7 + Math.random() * 0.6; //Random variation +- 30%
         const value = Math.round((baseValue * variation));
 
-        const randomDefaultItem = defaultItems[Math.floor(Math.random() * defaultItems.length)];
+        const randomDefaultItem = i < defaultItems.length
+            ? defaultItems[i]
+            : defaultItems[Math.floor(Math.random() * defaultItems.length)];
 
         const item: KnapsackItem = {
             id: i,

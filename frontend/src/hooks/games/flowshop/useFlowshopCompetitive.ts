@@ -52,17 +52,15 @@ export const useFlowshopCompetitive = (user: User | null) => {
 
         const challenge = dailyChallenge.instance;
 
-        const initialOrder = challenge.jobs.map(job => job.id);
-
         setGameState({
             jobs: challenge.jobs,
             bestSolution: [],
-            currentOrder: initialOrder,
+            currentOrder: [],
             bestMakespan: Infinity,
             isRunning: false
         });
 
-        setManualOrder(initialOrder);
+        setManualOrder([]);
     }, [dailyChallenge.instance]);
 
     const game = useGameCompetitive<number[], number>({
@@ -84,13 +82,24 @@ export const useFlowshopCompetitive = (user: User | null) => {
             `Finished! Score: ${Math.round(score)}. Time: ${Math.round(elapsedMs / 1000)}s. Login to save your score!`
     });
 
+    const handleJobClick = useCallback((jobId: number) => {
+        if (gameState.isRunning || game.gameResult || manualOrder.includes(jobId)) return;
+
+        const newOrder = [...manualOrder, jobId];
+        setManualOrder(newOrder);
+        setGameState(prev => ({
+            ...prev,
+            currentOrder: newOrder
+        }));
+        game.startTimerIfNeeded();
+    }, [gameState.isRunning, gameState.jobs, game.gameResult, manualOrder, game.startTimerIfNeeded]);
+
     const handleJobDragStart = useCallback((jobId: number) => {
             if (game.gameResult) return;
     
             setDraggedJobId(jobId);
 
-            game.startTimerIfNeeded();
-        }, [game.gameResult, game.startTimerIfNeeded]);
+        }, [game.gameResult]);
     
         const handleJobDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
             event.preventDefault();
@@ -148,16 +157,14 @@ export const useFlowshopCompetitive = (user: User | null) => {
     const clearAll = useCallback(() => {
         if (game.hasSubmitted) return;
 
-        const initialOrder = gameState.jobs.map(job => job.id);
-
         setGameState(prev => ({
             ...prev,
             bestSolution: [],
-            currentSelection: initialOrder,
+            currentOrder: [],
             bestMakespan: Infinity
         }));
 
-        setManualOrder(initialOrder);
+        setManualOrder([]);
     }, [game.hasSubmitted]);
 
     const isLoading = dailyChallenge.isLoading || isSubmitting;
@@ -177,6 +184,7 @@ export const useFlowshopCompetitive = (user: User | null) => {
         canGoNext: dailyDate.canGoNext,
 
         actions: {
+            handleJobClick,
             handleJobDragStart,
             handleJobDragOver,
             handleJobDrop,
