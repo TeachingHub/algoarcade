@@ -45,7 +45,7 @@ const buildSchedule = (jobs: Job[]) => {
 
     return {
         operations,
-        machineCount: machineEndTimes.length,
+        machineCount: exampleMachines.length,
         makespan: Math.max(0, ...machineEndTimes),
     };
 };
@@ -53,14 +53,6 @@ const buildSchedule = (jobs: Job[]) => {
 export default function FlowshopGantt({ jobs }: FlowshopGanttProps) {
     const { operations, machineCount, makespan } = buildSchedule(jobs);
     const timelineSize = Math.max(makespan, 1);
-
-    if (jobs.length === 0 || machineCount === 0) {
-        return (
-            <p className={styles.emptyState}>
-                Add jobs with processing times to see the schedule
-            </p>
-        );
-    }
 
     return (
         <div className={styles.gantt}>
