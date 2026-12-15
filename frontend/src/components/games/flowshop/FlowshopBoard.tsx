@@ -88,7 +88,7 @@ export default function FlowshopBoard({
                             />
                         ))
                     ) : (
-                        <p className={styles.emptyState}>No jobs available</p>
+                        <p className={styles.emptyState}>Select jobs</p>
                     )}
                 </div>
 
