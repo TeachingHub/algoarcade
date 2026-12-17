@@ -39,9 +39,14 @@ export default function PublishedInstancesPage() {
     const [creators, setCreators] = useState<PublishedInstancesCreator[]>([]);
     const [creatorFilter, setCreatorFilter] = useState("all");
     const [creatorsError, setCreatorsError] = useState<string | null>(null);
+    const [creatorSearch, setCreatorSearch] = useState("");
+    const [isCreatorListOpen, setIsCreatorListOpen] = useState(false);
     const requestIdRef = useRef(0);
     
     const { user } = useAuth();
+
+    const normalizedCreatorSearch = creatorSearch.trim().toLowerCase();
+    const filteredCreators = normalizedCreatorSearch ? creators.filter((creator) => creator.creatorName.toLowerCase().includes(normalizedCreatorSearch)) : [];
 
     useEffect(() => {
         let cancelled = false;
@@ -164,46 +169,106 @@ export default function PublishedInstancesPage() {
                 </header>
 
                 <div className={styles.filterBar}>
-                        <label className={styles.filterGroup} htmlFor="published-instance-sort">Order by
-                            <select
-                                id="published-instance-sort"
-                                value={sortBy}
-                                onChange={(event) => setSortBy(event.target.value as PublishedInstancesSort)}
-                            >
-                                <option value="newest">Most recent</option>
-                                <option value="mostPlayed">Most played</option>
-                                <option value="mostLiked">Most likes</option>
-                            </select>
-                        </label>
+                    <label className={styles.filterGroup} htmlFor="published-instance-sort">Order by
+                        <select
+                            id="published-instance-sort"
+                            value={sortBy}
+                            onChange={(event) => setSortBy(event.target.value as PublishedInstancesSort)}
+                        >
+                            <option value="newest">Most recent</option>
+                            <option value="mostPlayed">Most played</option>
+                            <option value="mostLiked">Most likes</option>
+                        </select>
+                    </label>
 
-                        <label className={styles.filterGroup} htmlFor="published-instance-game-filter">Filter game
-                            <select
-                                id="published-instance-game-filter"
-                                value={gameFilter}
-                                onChange={(event) => setGameFilter(event.target.value as PublishedGameType | "all")}
-                            >
-                                <option value="all">All games</option>
-                                <option value="tsp">TSP</option>
-                                <option value="pathfinding">Pathfinding</option>
-                                <option value="knapsack">Knapsack</option>
-                                <option value="flowshop">Flowshop</option>
-                            </select>
-                        </label>
+                    <label className={styles.filterGroup} htmlFor="published-instance-game-filter">Filter game
+                        <select
+                            id="published-instance-game-filter"
+                            value={gameFilter}
+                            onChange={(event) => setGameFilter(event.target.value as PublishedGameType | "all")}
+                        >
+                            <option value="all">All games</option>
+                            <option value="tsp">TSP</option>
+                            <option value="pathfinding">Pathfinding</option>
+                            <option value="knapsack">Knapsack</option>
+                            <option value="flowshop">Flowshop</option>
+                        </select>
+                    </label>
 
-                        <label className={styles.filterGroup} htmlFor="published-instance-creator-filter">Filter creator
-                            <select
+
+                    <div className={`${styles.filterGroup} ${styles.creatorFilter}`}>
+                        <label htmlFor="published-instance-creator-filter">Filter creator</label>
+
+                        <div
+                            className={styles.creatorSearch}
+                            onBlur={(event) => {
+                                const nextTarget = event.relatedTarget;
+                                if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+                                    setIsCreatorListOpen(false);
+                                    setCreatorSearch(
+                                        creatorFilter === "all"
+                                            ? ""
+                                            : creators.find((creator) => creator.creatorId === creatorFilter)?.creatorName ?? ""
+                                    );
+                                }
+                            }}
+                        >
+                            <input
                                 id="published-instance-creator-filter"
-                                value={creatorFilter}
-                                onChange={(event) => setCreatorFilter(event.target.value)}
-                            >
-                                <option value="all">All creators</option>
-                                {creators.map((creator) => (
-                                    <option key={creator.creatorId} value={creator.creatorId}>
-                                        {creator.creatorName}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+                                type="search"
+                                autoComplete="off"
+                                placeholder={creatorFilter === "all" ? "Search creators" : undefined}
+                                value={creatorSearch}
+                                onFocus={() => {
+                                    setIsCreatorListOpen(true);
+                                    if (creatorFilter !== "all") setCreatorSearch("");
+                                }}
+                                onChange={(event) => {
+                                    setCreatorSearch(event.target.value);
+                                    setIsCreatorListOpen(true);
+                                }}
+                            />
+
+                            {isCreatorListOpen && (
+                                <div className={styles.creatorOptions} role="listbox">
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        aria-selected={creatorFilter === "all"}
+                                        onMouseDown={(event) => event.preventDefault()}
+                                        onClick={() => {
+                                            setCreatorFilter("all");
+                                            setCreatorSearch("");
+                                            setIsCreatorListOpen(false);
+                                        }}
+                                    >
+                                        All creators
+                                    </button>
+
+                                    {filteredCreators.map((creator) => (
+                                        <button
+                                            key={creator.creatorId}
+                                            type="button"
+                                            role="option"
+                                            aria-selected={creatorFilter === creator.creatorId}
+                                            onMouseDown={(event) => event.preventDefault()}
+                                            onClick={() => {
+                                                setCreatorFilter(creator.creatorId);
+                                                setCreatorSearch(creator.creatorName);
+                                                setIsCreatorListOpen(false);
+                                            }}
+                                        >
+                                            {creator.creatorName}
+                                        </button>
+                                    ))}
+
+                                    {normalizedCreatorSearch && filteredCreators.length === 0 && (
+                                        <p className={styles.noCreatorResults}>No matching creators.</p>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
                     <label className={styles.favoritesFilter}>
                         <input
