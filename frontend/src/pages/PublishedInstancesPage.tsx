@@ -41,6 +41,9 @@ export default function PublishedInstancesPage() {
     const [creatorsError, setCreatorsError] = useState<string | null>(null);
     const [creatorSearch, setCreatorSearch] = useState("");
     const [isCreatorListOpen, setIsCreatorListOpen] = useState(false);
+
+    const [titleSearch, setTitleSearch] = useState("");
+    const [titlePrefix, setTitlePrefix] = useState("");
     const requestIdRef = useRef(0);
     
     const { user } = useAuth();
@@ -66,7 +69,8 @@ export default function PublishedInstancesPage() {
                     sortBy,
                     gameFilter,
                     likedFilter ? user?.uid : null,
-                    creatorFilter === "all" ? null : creatorFilter
+                    creatorFilter === "all" ? null : creatorFilter,
+                    titlePrefix
                 );
 
                 if (!cancelled) {
@@ -92,7 +96,7 @@ export default function PublishedInstancesPage() {
         return () => {
             cancelled = true;
         };
-    }, [sortBy, gameFilter, likedFilter, creatorFilter, user?.uid]);
+    }, [sortBy, gameFilter, likedFilter, creatorFilter, titlePrefix, user?.uid]);
 
     useEffect(() => {
         let cancelled = false;
@@ -115,6 +119,14 @@ export default function PublishedInstancesPage() {
         }
     }, []);
 
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            setTitlePrefix(titleSearch.trim().toLowerCase());
+        }, 250);
+
+        return () => window.clearTimeout(timeoutId);
+    }, [titleSearch]);
+
     const handleLoadMore = async () => {
         if (!cursor || !hasMore || isLoadingMore) return;
 
@@ -128,6 +140,7 @@ export default function PublishedInstancesPage() {
                 gameFilter,
                 likedFilter ? user?.uid : null,
                 creatorFilter === "all" ? null : creatorFilter,
+                titlePrefix,
                 cursor);
 
             if (requestId !== requestIdRef.current) return;
@@ -169,10 +182,22 @@ export default function PublishedInstancesPage() {
                 </header>
 
                 <div className={styles.filterBar}>
+                    <label className={styles.filterGroup} htmlFor="published-instance-title-search">
+                        Search by name
+                        <input
+                            id="published-instance-title-search"
+                            type="search"
+                            value={titleSearch}
+                            onChange={(event) => setTitleSearch(event.target.value)}
+                            placeholder="Start of the title"
+                        />
+                    </label>
+
                     <label className={styles.filterGroup} htmlFor="published-instance-sort">Order by
                         <select
                             id="published-instance-sort"
                             value={sortBy}
+                            disabled={titlePrefix !== ""}
                             onChange={(event) => setSortBy(event.target.value as PublishedInstancesSort)}
                         >
                             <option value="newest">Most recent</option>
@@ -289,7 +314,7 @@ export default function PublishedInstancesPage() {
                 )}
 
                 {!isLoading && !error && instances.length === 0 && (
-                    <p className={styles.state}>No published instances yet.</p>
+                    <p className={styles.state}>{titlePrefix ? `No published instances start with "${titlePrefix}".` : "No published instances yet."}</p>
                 )}
 
                 {!isLoading && !error && instances.length > 0 && (

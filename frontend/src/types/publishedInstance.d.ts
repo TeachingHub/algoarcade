@@ -22,6 +22,7 @@ export interface PublishedInstance {
     creatorName: string;
 
     title: string;
+    titleLower: string;
     gameType: "tsp" | "knapsack" | "pathfinding" | "flowshop";
 
     likes: string[];

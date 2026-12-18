@@ -29,6 +29,7 @@ export async function createPublishedInstance(
                 creatorId: metadata.creatorId,
                 creatorName: metadata.creatorName,
                 title: metadata.title.trim(),
+                titleLower: metadata.title.trim().toLowerCase(),
                 gameType,
                 likes: [],
                 likeCount: 0,
@@ -108,6 +109,7 @@ export async function getPublishedInstances(
     gameType: PublishedGameType | "all" = "all",
     userId?: string | null,
     creatorId?: string | null,
+    titlePrefix?: string | null,
     cursor?: PublishedInstancesCursor | null,
 ): Promise<PublishedInstancePage> {
     try {
@@ -121,8 +123,15 @@ export async function getPublishedInstances(
         if (gameType !== "all") {
             constraints.push(where("gameType", "==", gameType));
         }
-
-        constraints.push(orderBy(sortField, "desc"));
+        
+        if (titlePrefix) {
+            const normalizedPrefix = titlePrefix = titlePrefix.trim().toLowerCase();
+            constraints.push(where("titleLower", ">=", normalizedPrefix));
+            constraints.push(where("titleLower", "<=", `${normalizedPrefix}\uf8ff`));
+            constraints.push(orderBy("titleLower", "asc"));
+        } else {
+            constraints.push(orderBy(sortField, "desc"));
+        }
 
         if (cursor) {
             constraints.push(startAfter(cursor));

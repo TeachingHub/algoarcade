@@ -223,7 +223,19 @@
     cursor: pointer;
 }
 
+.filterGroup input {
+    min-width: 150px;
+    padding: var(--space-sm);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    color: var(--foreground);
+    font: inherit;
+    cursor: pointer;
+}
+
 .filterGroup select:focus-visible,
+.filterGroup input:focus-visible,
 .favoritesFilter input:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
