@@ -4,8 +4,11 @@ import Button from "@/components/shared/Button";
 import Layout from "@/layouts/Layout";
 import Loader from "@/components/shared/Loader";
 import { useAuth } from "@/context/AuthContext";
+import Modal from "@/components/shared/Modal";
+import { Trash2 } from "lucide-react";
 import {
     getPublishedInstances,
+    deletePublishedInstance,
     incrementPublishedPlayCount,
     getPublishedInstancesCreators,
     type PublishedInstancesCursor
@@ -44,6 +47,11 @@ export default function PublishedInstancesPage() {
 
     const [titleSearch, setTitleSearch] = useState("");
     const [titlePrefix, setTitlePrefix] = useState("");
+
+    const [instanceToDelete, setInstanceToDelete] = useState<PublishedInstance | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+
     const requestIdRef = useRef(0);
     
     const { user } = useAuth();
@@ -170,6 +178,27 @@ export default function PublishedInstancesPage() {
         } catch (openError) {
             console.error("Error opening published instance:", openError);
             setOpeningId(null);
+        }
+    };
+
+    const handelConfirmDelete = async () => {
+        if (!instanceToDelete || isDeleting) return;
+
+        setIsDeleting(true);
+        setDeleteError(null);
+
+        try {
+            await deletePublishedInstance(instanceToDelete.id);
+            setInstances((current) => current.filter((instance) => instance.id !== instanceToDelete.id));
+            setInstanceToDelete(null);
+
+            const updatedCreators = await getPublishedInstancesCreators();
+            setCreators(updatedCreators);
+        } catch (error) {
+            console.error("Error deleting published instance: ", error);
+            setDeleteError("Could not delete this instance. Please try again.");
+        } finally {
+            setIsDeleting(false);
         }
     };
 
@@ -320,49 +349,67 @@ export default function PublishedInstancesPage() {
                 {!isLoading && !error && instances.length > 0 && (
                     <div className={styles.grid}>
                         {instances.map((instance) => (
-                            <button
-                                key={instance.id}
-                                type="button"
-                                className={styles.card}
-                                onClick={() => void handleOpen(instance)}
-                                disabled={openingId !== null}
-                            >
-                                <div className={styles.cardHeader}>
-                                    <span className={styles.gameBadge}>
-                                        {formatGameType(instance.gameType)}
-                                    </span>
-                                </div>
-
-                                <h2 className={styles.instanceTitle}>{instance.title}</h2>
-
-                                <p className={styles.creator}>
-                                    Created by{" "}
-                                    <span className={styles.creatorName}>
-                                        {instance.creatorName}
-                                    </span>
-                                </p>
-
-                                <div className={styles.stats}>
-                                    <div className={styles.stat}>
-                                        <span className={styles.statLabel}>
-                                            Likes
-                                        </span>
-                                        <span className={styles.statValue}>
-                                            {instance.likeCount}
+                            <article key={instance.id} className={styles.card}>
+                                <button
+                                    type="button"
+                                    className={styles.cardOpen}
+                                    onClick={() => void handleOpen(instance)}
+                                    disabled={openingId !== null}
+                                >
+                                    <div className={styles.cardHeader}>
+                                        <span className={styles.gameBadge}>
+                                            {formatGameType(instance.gameType)}
                                         </span>
                                     </div>
 
-                                    <div className={styles.stat}>
-                                        <span className={styles.statLabel}>
-                                            Played
-                                        </span>
-                                        <span className={styles.statValue}>
-                                            {instance.playCount ?? 0}
-                                        </span>
-                                    </div>
-                                </div>
+                                    <h2 className={styles.instanceTitle}>{instance.title}</h2>
 
-                            </button>
+                                    <p className={styles.creator}>
+                                        Created by{" "}
+                                        <span className={styles.creatorName}>
+                                            {instance.creatorName}
+                                        </span>
+                                    </p>
+
+                                    <div className={styles.stats}>
+                                        <div className={styles.stat}>
+                                            <span className={styles.statLabel}>
+                                                Likes
+                                            </span>
+                                            <span className={styles.statValue}>
+                                                {instance.likeCount}
+                                            </span>
+                                        </div>
+
+                                        <div className={styles.stat}>
+                                            <span className={styles.statLabel}>
+                                                Played
+                                            </span>
+                                            <span className={styles.statValue}>
+                                                {instance.playCount ?? 0}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </button>
+
+                                {user?.uid === instance.creatorId && (
+                                    <button
+                                        type="button"
+                                        className={styles.deleteButton}
+                                        aria-label={`Delete ${instance.title}`}
+                                        title="Delete instance"
+                                        disabled={isDeleting}
+                                        onClick={() => {
+                                            setDeleteError(null);
+                                            setInstanceToDelete(instance);
+                                        }}
+                                    >
+                                        <Trash2 size={18} aria-hidden="true" />
+                                    </button>
+                                )}
+                            </article>
+
+                            
                         ))}
                     </div>
                 )}
@@ -390,6 +437,24 @@ export default function PublishedInstancesPage() {
                         {creatorsError}
                     </p>
                 )}
+
+                <Modal
+                    isOpen={instanceToDelete !== null}
+                    title="DELETE INSTANCE"
+                    message={`Are you sure you want to delete "${instanceToDelete?.title}"? This action cannot be undone.`}
+                    confirmLabel={isDeleting ? "DELETING..." : "DELETE"}
+                    cancelLabel="CANCEL"
+                    onConfirm={() => void handelConfirmDelete()}
+                    onCancel={() => {
+                        if (!isDeleting) {
+                            setInstanceToDelete(null);
+                            setDeleteError(null);
+                        }
+                    }}
+                    isDestructive
+                    isBusy={isDeleting}
+                    error={deleteError}
+                />
             </main>
         </Layout>
     );
