@@ -260,7 +260,9 @@ export default function PublishedInstancesPage() {
                                 if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
                                     setIsCreatorListOpen(false);
                                     setCreatorSearch(
-                                        creatorFilter === "all"
+                                        creatorFilter === user?.uid
+                                        ? "My instances"
+                                        : creatorFilter === "all"
                                             ? ""
                                             : creators.find((creator) => creator.creatorId === creatorFilter)?.creatorName ?? ""
                                     );
@@ -297,6 +299,24 @@ export default function PublishedInstancesPage() {
                                         }}
                                     >
                                         All creators
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        aria-selected={!!user && creatorFilter === user.uid}
+                                        disabled={!user}
+                                        onMouseDown={(event) => event.preventDefault()}
+                                        onClick={() => {
+                                            const userId = user?.uid;
+                                            if (!userId) return;
+
+                                            setCreatorFilter(userId);
+                                            setCreatorSearch("My instances");
+                                            setIsCreatorListOpen(false);
+                                        }}
+                                    >
+                                        My instances
                                     </button>
 
                                     {filteredCreators.map((creator) => (
