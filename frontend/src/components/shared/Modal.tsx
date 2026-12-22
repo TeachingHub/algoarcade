@@ -12,6 +12,7 @@ interface ModalProps {
     isDestructive?: boolean;
     children?: React.ReactNode;
     error?: string | null;
+    isBusy?: boolean;
 }
 
 export default function ConfirmationModal({
@@ -24,7 +25,8 @@ export default function ConfirmationModal({
     onCancel,
     isDestructive = false,
     children,
-    error
+    error,
+    isBusy = false
 }: ModalProps) {
     if (!isOpen) return null;
 
@@ -41,12 +43,14 @@ export default function ConfirmationModal({
                     <Button 
                         style={["secondary"]} 
                         label={cancelLabel} 
-                        onClick={onCancel} 
+                        onClick={onCancel}
+                        disabled={isBusy}
                     />
                     <Button 
                         style={isDestructive ? ["danger"] : ["primary"]} 
                         label={confirmLabel} 
-                        onClick={onConfirm} 
+                        onClick={onConfirm}
+                        disabled={isBusy}
                     />
                 </div>
             </div>

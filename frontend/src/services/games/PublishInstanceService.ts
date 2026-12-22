@@ -29,6 +29,7 @@ export async function createPublishedInstance(
                 creatorId: metadata.creatorId,
                 creatorName: metadata.creatorName,
                 title: metadata.title.trim(),
+                titleLower: metadata.title.trim().toLowerCase(),
                 gameType,
                 likes: [],
                 likeCount: 0,
@@ -59,6 +60,50 @@ function addCreatorToBatch(batch: WriteBatch, metadata: PublicationMetadata): vo
         },
         { merge: true}
     );
+}
+
+export async function deletePublishedInstance(publicationId: string): Promise<void> {
+    const instanceRef = doc(db, "published_instances", publicationId);
+
+    try {
+        await runTransaction(db, async (transaction) => {
+            const instanceSnapshot = await transaction.get(instanceRef);
+
+            if (!instanceSnapshot.exists()) {
+                throw new Error("Published instance not found");
+            }
+
+            const creatorId = instanceSnapshot.data().creatorId;
+            if (typeof creatorId !== "string") {
+                throw new Error("Published instance has no valid creator");
+            }
+
+            const creatorRef = doc(db, "published_instances_creators", creatorId);
+            const creatorSnapshot = await transaction.get(creatorRef);
+
+            if (creatorSnapshot.exists()) {
+                const publicationCount = creatorSnapshot.data().publicationCount;
+
+                if (typeof publicationCount !== "number"  || publicationCount < 1) {
+                    throw new Error("Creator publication count is invalid");
+                }
+
+                if (publicationCount === 1) {
+                    transaction.delete(creatorRef);
+                } else {
+                    transaction.update(creatorRef, {
+                        publicationCount: publicationCount - 1,
+                        updatedAt: serverTimestamp(),
+                    });
+                }
+            }
+
+            transaction.delete(instanceRef);
+        });
+    } catch (error) {
+        console.error("Error deleting published instance: ", error);
+        throw new Error("Failed to delete published instance");
+    }
 }
 
 export async function getPublishedInstance(
@@ -108,6 +153,7 @@ export async function getPublishedInstances(
     gameType: PublishedGameType | "all" = "all",
     userId?: string | null,
     creatorId?: string | null,
+    titlePrefix?: string | null,
     cursor?: PublishedInstancesCursor | null,
 ): Promise<PublishedInstancePage> {
     try {
@@ -121,8 +167,15 @@ export async function getPublishedInstances(
         if (gameType !== "all") {
             constraints.push(where("gameType", "==", gameType));
         }
-
-        constraints.push(orderBy(sortField, "desc"));
+        
+        if (titlePrefix) {
+            const normalizedPrefix = titlePrefix = titlePrefix.trim().toLowerCase();
+            constraints.push(where("titleLower", ">=", normalizedPrefix));
+            constraints.push(where("titleLower", "<=", `${normalizedPrefix}\uf8ff`));
+            constraints.push(orderBy("titleLower", "asc"));
+        } else {
+            constraints.push(orderBy(sortField, "desc"));
+        }
 
         if (cursor) {
             constraints.push(startAfter(cursor));
