@@ -75,6 +75,15 @@ export const useTSPSandbox = (canvasSize: { width: number, height: number }) => 
         }
     }, [algorithms, builder]);
 
+    const removePoint = useCallback((pointId: number) => {
+        if (algorithms.algorithm !== "builder" || algorithms.gameState.isRunning) return;
+
+        const points = builder.removePoint(pointId, algorithms.gameState.points);
+
+        algorithms.resetPaths();
+        algorithms.setPoints(points);
+    }, [algorithms, builder]);
+
     // --- Instance sharing (wraps sharing + algorithms + scenarios) ---
 
     const handleSharedInstanceLoaded = useCallback((points: Point[], author: string) => {
@@ -151,6 +160,7 @@ export const useTSPSandbox = (canvasSize: { width: number, height: number }) => 
         stopAlgorithm: algorithms.actions.stopAlgorithm,
         handlePointClick: algorithms.actions.handlePointClick,
         addPoint,
+        removePoint,
         submitManualPath: algorithms.actions.submitManualPath,
         clearAll: algorithms.actions.clearAll,
         setSpeed: algorithms.actions.setSpeed,
@@ -160,6 +170,7 @@ export const useTSPSandbox = (canvasSize: { width: number, height: number }) => 
         generateScenario,
         algorithms.actions,
         addPoint,
+        removePoint,
         shareInstance,
         publishInstance,
     ]);
