@@ -11,6 +11,7 @@ interface TSPCanvasProps {
     algorithm: string;
     onPointClick: (id: number) => void;
     onCanvasClick?: (x: number, y: number) => void;
+    onBuilderPointClick: (id: number) => void;
     gameResult: unknown;
 }
 
@@ -23,6 +24,7 @@ export default function TSPCanvas({
     algorithm,
     onPointClick,
     onCanvasClick,
+    onBuilderPointClick
 }: TSPCanvasProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -117,11 +119,15 @@ export default function TSPCanvas({
             }
         });
 
-        // Hit threshold (20px radius)
-        if (closestDistance < 20 && closestId !== -1) {
+        // Hit threshold (20px radius) and delete threshold (12 px radius)
+        if (algorithm === "builder") {
+            if (closestDistance < 12 && closestId !== -1) {
+                onBuilderPointClick?.(closestId);
+            } else {
+                onCanvasClick?.(x, y);
+            }
+        } else if (closestDistance < 20 && closestId !== -1) {
             onPointClick(closestId);
-        } else if (algorithm === 'builder' && onCanvasClick) {
-            onCanvasClick(x, y);
         }
     };
 

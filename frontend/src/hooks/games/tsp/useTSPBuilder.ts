@@ -43,8 +43,12 @@ export const useTSPBuilder = () => {
         return pointCount >= 5 && pointCount <= 50;
     }, []);
 
+    const removePoint = useCallback((pointId: number, currentPoints: Point[]): Point[] =>
+        currentPoints.filter((point) => point.id !== pointId), []);
+
     return {
         addPoint,
+        removePoint,
         isValidBuilderState,
     };
 };

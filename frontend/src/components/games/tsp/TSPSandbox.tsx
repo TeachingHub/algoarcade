@@ -121,6 +121,7 @@ export default function TSPSandbox() {
                     algorithm={algorithm}
                     onPointClick={actions.handlePointClick}
                     onCanvasClick={actions.addPoint}
+                    onBuilderPointClick={actions.removePoint}
                     gameResult={gameResult}
                 />
 
