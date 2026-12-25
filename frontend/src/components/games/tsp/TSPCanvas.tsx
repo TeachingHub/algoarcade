@@ -11,7 +11,7 @@ interface TSPCanvasProps {
     algorithm: string;
     onPointClick: (id: number) => void;
     onCanvasClick?: (x: number, y: number) => void;
-    onBuilderPointClick: (id: number) => void;
+    onBuilderPointClick?: (id: number) => void;
     gameResult: unknown;
 }
 
