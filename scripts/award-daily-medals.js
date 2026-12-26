@@ -146,6 +146,12 @@ async function awardMedalsForGame(game, yesterday) {
         }
         
         const userRef = db.collection("users").doc(winner.userId);
+        const userSnap = await userRef.get();
+
+        if (!userSnap.exists) {
+            console.log(`Skipping medal for deleted user ${winner.userId}`);
+            continue;
+        }
 
         console.log(`  ${medalKey.toUpperCase()} → ${winner.displayName || winner.userId} (${winner.userId}) — score: ${winner.score}`);
 
